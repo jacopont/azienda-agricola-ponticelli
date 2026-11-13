@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Area riservata</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1f2421; --muted:#667068; --line:#dcdcd2;
+  --accent:#4f6b3a; --accent-ink:#ffffff; --soft:#eef1e8; --side:#2f3d27;
+  --ok:#2e7d4f; --warn:#b7791f; --bad:#b0413e; --na:#7a7f85; --int:#6b5b95;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif; font-weight:600; line-height:1.2; text-wrap:balance}
+a{color:var(--accent)}
+.hidden{display:none !important}
+
+/* ---------- login ---------- */
+#gate{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px}
+#gate form{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:28px 28px 22px;
+  width:100%; max-width:380px; box-shadow:0 6px 24px rgba(0,0,0,.06)}
+#gate h1{font-size:22px; margin:0 0 6px}
+#gate p{margin:0 0 16px; color:var(--muted); font-size:14px}
+#gate input{width:100%; padding:10px 12px; font:inherit; border:1px solid var(--line); border-radius:6px; background:#fff}
+#gate input:focus{outline:2px solid var(--accent); outline-offset:1px}
+#gate button{margin-top:12px; width:100%; padding:10px 12px; font:inherit; font-weight:600; border:0; border-radius:6px;
+  background:var(--accent); color:var(--accent-ink); cursor:pointer}
+#gate button[disabled]{opacity:.6; cursor:progress}
+#gate .err{color:var(--bad); font-size:13px; min-height:18px; margin-top:10px}
+
+/* ---------- layout ---------- */
+#app{display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh}
+aside.side{background:var(--side); color:#e9eee3; position:sticky; top:0; height:100vh; overflow-y:auto; padding:16px 10px 24px}
+aside.side .brand{font-family:Georgia,serif; font-weight:600; font-size:17px; line-height:1.25; padding:2px 8px 4px; color:#fff}
+aside.side .role{display:inline-block; margin:2px 8px 10px; font-size:11.5px; padding:1px 8px; border-radius:10px; background:rgba(255,255,255,.16)}
+aside.side h4{font:600 11px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#aebba3; margin:16px 8px 6px}
+aside.side a{display:flex; justify-content:space-between; align-items:center; gap:6px; color:#e9eee3; text-decoration:none;
+  padding:6px 8px; border-radius:6px; font-size:14px}
+aside.side a:hover{background:rgba(255,255,255,.10)}
+aside.side a.on{background:#fff; color:var(--side); font-weight:600}
+aside.side a i{font-style:normal; font-size:10px; padding:0 5px; border-radius:8px; border:1px solid currentColor; opacity:.7; white-space:nowrap}
+aside.side .tools{margin:18px 8px 0; display:flex; flex-direction:column; gap:6px}
+aside.side .tools button{font:inherit; font-size:13px; padding:6px 8px; border-radius:6px; border:1px solid rgba(255,255,255,.35);
+  background:transparent; color:#fff; cursor:pointer; text-align:left}
+aside.side .tools button:hover{background:rgba(255,255,255,.12)}
+aside.side .menu-btn{display:none}
+aside.side .upd{margin:14px 8px 0; font-size:11.5px; color:#aebba3}
+#preview{background:var(--int); color:#fff; padding:8px 16px; display:flex; gap:12px; align-items:center; justify-content:space-between; font-size:14px;
+  position:sticky; top:0; z-index:1100}
+#preview button{font:inherit; font-size:13px; padding:4px 10px; border-radius:6px; border:1px solid #fff; background:transparent; color:#fff; cursor:pointer}
+main{max-width:1320px; width:100%; padding:18px 22px 40px}
+main>section>h2{font-size:27px; margin:4px 0 4px}
+main>section>p.lead{margin:0 0 16px; color:var(--muted); max-width:92ch}
+.card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0}
+.card>h3:first-child{margin-top:0}
+h3{font-size:18px; margin:22px 0 8px}
+h4{font-size:15.5px; margin:16px 0 6px}
+.note{background:var(--soft); border-left:3px solid var(--accent); padding:10px 14px; border-radius:0 6px 6px 0; margin:12px 0; max-width:100ch}
+.note.warn{background:#fbf3e2; border-left-color:var(--warn)}
+.src{color:var(--muted); font-size:12.5px; margin-top:8px}
+.int{border:1px dashed var(--int); border-radius:10px; padding:12px 16px 14px; margin:16px 0; background:#faf9fd}
+.int>.int-tag{display:inline-block; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#fff; background:var(--int);
+  padding:1px 8px; border-radius:10px; margin-bottom:6px}
+.int>h3{margin-top:4px}
+
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:10px; margin:14px 0}
+.tile{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px}
+.tile b{display:block; font-size:22px; font-variant-numeric:tabular-nums; font-family:Georgia,serif}
+.tile span{font-size:12.5px; color:var(--muted)}
+.tile.bad b{color:var(--bad)} .tile.ok b{color:var(--ok)} .tile.warn b{color:var(--warn)}
+a.tile{text-decoration:none; color:inherit} a.tile:hover{border-color:var(--accent)}
+.cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px}
+.cols>.card{margin:0}
+dl.kv{display:grid; grid-template-columns:minmax(120px,auto) 1fr; gap:4px 14px; margin:0}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0}
+.prog{height:12px; border-radius:6px; background:var(--line); overflow:hidden; display:flex; margin:8px 0}
+.prog i{display:block; height:100%}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto; border:1px solid var(--line); border-radius:8px; background:var(--card)}
+table{border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+thead th{background:var(--soft); position:sticky; top:0; font-weight:600; white-space:nowrap; z-index:1}
+table.sortable thead th{cursor:pointer; user-select:none}
+table.sortable thead th[data-dir="1"]::after{content:" \25B2"; font-size:10px}
+table.sortable thead th[data-dir="-1"]::after{content:" \25BC"; font-size:10px}
+td.n,th.n{text-align:right; white-space:nowrap}
+tbody tr:hover{background:#fafaf5}
+tfoot td{font-weight:600; background:var(--soft); border-bottom:0}
+tr.grp td{background:#f1f0ea; font-weight:600}
+tr.tot td{font-weight:600; background:#f7f6f0}
+tr.click{cursor:pointer}
+tr.neg td.n.sig{color:var(--bad)}
+.badge{display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; color:#fff; white-space:nowrap}
+.b-ok{background:var(--ok)} .b-warn{background:var(--warn)} .b-bad{background:var(--bad)} .b-na{background:var(--na)} .b-int{background:var(--int)}
+.b-out{background:transparent; color:var(--muted); border:1px solid var(--line)}
+.toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0}
+.toolbar select,.toolbar input,.toolbar button,button.btn{font:inherit; font-size:13.5px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer}
+.toolbar button.on{background:var(--accent); color:#fff; border-color:var(--accent)}
+button.btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+code{background:var(--soft); padding:1px 5px; border-radius:4px; font-size:.92em}
+.pw{font:600 15px/1.2 Consolas,monospace; background:var(--soft); padding:4px 8px; border-radius:6px; user-select:all}
+
+/* ---------- report pages (rendered markdown) ---------- */
+.report{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 26px; max-width:1000px}
+.report h1{font-size:26px; margin-top:0} .report h2{font-size:21px; margin-top:28px; border-top:1px solid var(--line); padding-top:18px}
+.report h3{font-size:17px} .report blockquote{margin:12px 0; padding:8px 14px; background:var(--soft); border-left:3px solid var(--accent)}
+.report hr{border:0; border-top:1px solid var(--line); margin:22px 0}
+.report .tw{margin:12px 0} .report li{margin:3px 0}
+.md .tw{margin:10px 0} .md p{max-width:100ch}
+
+/* ---------- charts ---------- */
+svg.chart{max-width:100%; height:auto; font:12px "Segoe UI",system-ui,sans-serif}
+svg.chart .ax{stroke:var(--line)} svg.chart .zero{stroke:#8a8f86}
+svg.chart text{fill:var(--ink)} svg.chart text.m{fill:var(--muted)}
+.lg{display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:4px 0}
+.lg i{display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:5px; vertical-align:-1px}
+
+/* ---------- map ---------- */
+#map{height:680px; border:1px solid var(--line); border-radius:8px; background:#ddd}
+.legend{background:rgba(255,255,255,.94); padding:8px 10px; border-radius:6px; font-size:12.5px; line-height:1.6; box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.legend i{display:inline-block; width:12px; height:12px; margin-right:6px; border:1px solid rgba(0,0,0,.45); vertical-align:-1px}
+.plabel{background:transparent; border:0; box-shadow:none; font-weight:700; font-size:11px; color:#fff;
+  text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
+#map.nolabels .plabel{display:none}
+.leaflet-popup-content{font-size:13px; margin:12px 14px}
+.leaflet-popup-content table{font-size:12.5px; width:auto}
+.leaflet-popup-content td{border:0; padding:1px 8px 1px 0}
+.leaflet-popup-content td:first-child{color:var(--muted)}
+
+/* ---------- docs ---------- */
+.docs{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px}
+.doc{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; display:flex; flex-direction:column; gap:6px}
+.doc b{overflow-wrap:anywhere}
+.doc small{color:var(--muted)}
+.doc button,.doc a.btn{align-self:flex-start; margin-top:auto}
+a.btn{display:inline-block; font-size:13.5px; padding:6px 10px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:#fff; text-decoration:none}
+footer{color:var(--muted); font-size:12.5px; padding:18px 0 0; max-width:100ch}
+
+@media (max-width:860px){
+  #app{display:block}
+  aside.side{position:static; height:auto; padding:10px}
+  aside.side{position:sticky; top:0; z-index:1200; max-height:100vh}
+  aside.side .brand{display:inline; font-size:15px}
+  aside.side .role{display:none}
+  aside.side .menu-btn{display:inline-block; float:right; font:inherit; font-size:13px; padding:4px 12px; border-radius:6px; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff}
+  aside.side nav,aside.side .tools,aside.side .upd{display:none}
+  aside.side.open nav{display:block}
+  aside.side.open .tools{display:flex; flex-direction:row; flex-wrap:wrap}
+  aside.side.open .upd{display:block}
+  main{padding:14px 16px 32px} #map{height:480px} main>section>h2{font-size:23px}
+}
+@media print{
+  aside.side,.toolbar,#gate,#preview,.doc button{display:none !important}
+  #app{display:block} body{background:#fff; font-size:11px} .tw{overflow:visible} #map{height:520px}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <form id="gateForm" autocomplete="off">
+    <h1>Area riservata</h1>
+    <p>Contenuto cifrato. Inserire la password ricevuta per accedere.</p>
+    <input id="pw" type="password" placeholder="Password" autofocus aria-label="Password">
+    <button id="go" type="submit">Accedi</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+
+<div id="preview" class="hidden"><span id="previewText"></span><button id="previewBack">Torna alla gestione</button></div>
+<div id="app" class="hidden"></div>
+
+<script src="lib/leaflet.js"></script>
+<script>
+"use strict";
+const CFG = {salt:"yiXb4U2S2TSwAu4OdXn5Fw==", iter:600000, v:"20261113173810", t:["+NvFLX59wcYVrr9MxtMIfKM6++KFKkw5bywpggNt"], f:["a.enc","b.enc"]};
+let DATA = null, MAIN = null;
+
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw){
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(CFG.salt), iterations:CFG.iter, hash:"SHA-256"},
+    km, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+}
+const rawKey = k => crypto.subtle.importKey("raw", b64(k), "AES-GCM", false, ["decrypt"]);
+async function decrypt(key, buf){
+  const u = new Uint8Array(buf);
+  return crypto.subtle.decrypt({name:"AES-GCM", iv:u.slice(0,12)}, key, u.slice(12));
+}
+async function loadPayload(key, file){
+  const r = await fetch(file + "?v=" + CFG.v, {cache:"no-store"});
+  if(!r.ok) throw new Error("net");
+  return JSON.parse(new TextDecoder().decode(await decrypt(key, await r.arrayBuffer())));
+}
+async function unlock(pw){
+  const key = await deriveKey(pw.trim());
+  let idx = -1;
+  for(let i = 0; i < CFG.t.length; i++){ try{ await decrypt(key, b64(CFG.t[i]).buffer); idx = i; break; }catch(e){} }
+  if(idx < 0) throw new Error("pw");
+  return loadPayload(key, CFG.f[idx]);
+}
+
+const gate = document.getElementById("gate"), app = document.getElementById("app"), err = document.getElementById("err");
+async function tryLogin(pw, silent){
+  const btn = document.getElementById("go");
+  btn.disabled = true; btn.textContent = "Verifica in corso…"; err.textContent = "";
+  try{
+    if(!window.crypto || !crypto.subtle) throw new Error("ctx");
+    const keepRoute = location.hash.startsWith("#/") ? location.hash : "";
+    MAIN = await unlock(pw);
+    try{ sessionStorage.setItem("dr_pw", pw.trim()); }catch(e){}
+    if(location.hash.startsWith("#pw=")) history.replaceState(null, "", location.pathname);
+    gate.classList.add("hidden"); app.classList.remove("hidden");
+    render(MAIN, keepRoute);
+  }catch(e){
+    try{ sessionStorage.removeItem("dr_pw"); }catch(_){}
+    if(!silent || e.message === "ctx" || e.message === "net")
+      err.textContent = e.message === "ctx" ? "Browser non supportato: aprire il sito in https con un browser aggiornato."
+        : e.message === "net" ? "Impossibile scaricare i dati. Riprovare." : "Password non corretta.";
+  }finally{ btn.disabled = false; btn.textContent = "Accedi"; }
+}
+document.getElementById("gateForm").addEventListener("submit", ev => { ev.preventDefault(); tryLogin(document.getElementById("pw").value, false); });
+(function(){
+  let pw = null;
+  if(location.hash.startsWith("#pw=")) pw = decodeURIComponent(location.hash.slice(4));
+  else { try{ pw = sessionStorage.getItem("dr_pw"); }catch(e){} }
+  if(pw) tryLogin(pw, !location.hash.startsWith("#pw="));
+})();
+function logout(){ try{ sessionStorage.removeItem("dr_pw"); }catch(e){} location.hash = ""; location.reload(); }
+
+/* ---------------- helpers ---------------- */
+const nf = (x, d=0) => (x === null || x === undefined || x === "" || Number.isNaN(x)) ? "" :
+  Number(x).toLocaleString("it-IT", {minimumFractionDigits:d, maximumFractionDigits:d});
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function saveBlob(blob, name){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---------------- render + routing ---------------- */
+function render(data, route){
+  DATA = data;
+  if(MAP){ MAP.remove(); MAP = null; } PLAYER = null; TLAYER = null; PENDING = null;
+  for(const k in PIDX) delete PIDX[k]; for(const k in TIDX) delete TIDX[k];
+  document.title = data.title;
+  let nav = "", grp = null;
+  data.sections.filter(s => s.nav !== false).forEach(s => {
+    if(s.group !== grp){ grp = s.group; if(grp) nav += `<h4>${esc(grp)}</h4>`; }
+    nav += `<a href="#/${s.id}" data-nav="${s.id}"><span>${esc(s.nav_title || s.title)}</span>${s.tag ? `<i>${esc(s.tag)}</i>` : ""}</a>`;
+  });
+  const tools = (data.guest && data === MAIN ? `<button id="btnPreview">${esc(data.guest.btn)}</button>` : "") + `<button id="btnPrint">Stampa la pagina</button><button id="btnOut">Esci</button>`;
+  app.innerHTML = `<aside class="side"><div class="brand">${esc(data.brand)}</div>${data.role ? `<span class="role">${esc(data.role)}</span>` : ""}<button id="btnMenu" class="menu-btn">Menu</button>
+    <nav style="margin-top:12px">${nav}</nav><div class="tools">${tools}</div><div class="upd">Aggiornato al ${esc(data.updated)}</div></aside>
+    <main>${data.sections.map(s => `<section id="s-${s.id}" class="hidden">${s.html}</section>`).join("")}
+    ${data.footer ? `<footer>${data.footer}</footer>` : ""}</main>`;
+  document.getElementById("btnOut").addEventListener("click", logout);
+  const side = app.querySelector("aside.side");
+  document.getElementById("btnMenu").addEventListener("click", () => side.classList.toggle("open"));
+  side.querySelectorAll("[data-nav]").forEach(a => a.addEventListener("click", () => side.classList.remove("open")));
+  document.getElementById("btnPrint").addEventListener("click", () => window.print());
+  const bp = document.getElementById("btnPreview");
+  if(bp) bp.addEventListener("click", async () => {
+    bp.disabled = true; bp.textContent = "Carico…";
+    try{ const g = await loadPayload(await rawKey(MAIN.guest.k), CFG.f[1]);
+      document.getElementById("previewText").textContent = MAIN.guest.banner; document.getElementById("preview").classList.remove("hidden"); render(g, ""); window.scrollTo(0, 0);
+    }catch(e){ alert("Anteprima non disponibile."); bp.disabled = false; bp.textContent = MAIN.guest.btn; }
+  });
+  initTables(); initDocs(); initExports(); initScad(); initMapButtons();
+  if(route) location.hash = route;
+  showRoute();
+}
+document.getElementById("previewBack").addEventListener("click", () => {
+  document.getElementById("preview").classList.add("hidden"); render(MAIN, "#/cruscotto"); window.scrollTo(0, 0);
+});
+function showRoute(){
+  if(!DATA) return;
+  let id = location.hash.startsWith("#/") ? location.hash.slice(2) : "";
+  if(!DATA.sections.some(s => s.id === id)) id = DATA.sections[0].id;
+  document.querySelectorAll("main>section").forEach(s => s.classList.toggle("hidden", s.id !== "s-" + id));
+  const sec = DATA.sections.find(s => s.id === id);
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === (sec.parent || id)));
+  if(id === "mappa"){ if(!MAP) initMap(); else MAP.invalidateSize(); if(PENDING){ const f = PENDING; PENDING = null; f(); } }
+}
+window.addEventListener("hashchange", () => { showRoute(); window.scrollTo(0, 0); });
+function go(id){ if(location.hash === "#/" + id) showRoute(); else location.hash = "#/" + id; }
+
+/* ---------------- deadlines ---------------- */
+function initScad(){
+  if(!DATA.scadenze) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const rows = DATA.scadenze.map(s => {
+    const d = s.data ? new Date(s.data + "T00:00:00") : null;
+    const days = d ? Math.round((d - today) / 86400000) : null;
+    let cls = "b-out", lab = "senza data";
+    if(s.stato === "fatta"){ cls = "b-ok"; lab = "fatta"; }
+    else if(days !== null && days < 0){ cls = "b-bad"; lab = s.stato === "da verificare" ? "passata: esito da verificare" : "scaduta da " + (-days) + " g"; }
+    else if(days !== null && days <= 30){ cls = "b-warn"; lab = days === 0 ? "oggi" : days === 1 ? "domani" : "tra " + days + " giorni"; }
+    else if(days !== null){ cls = "b-na"; lab = days < 75 ? "tra " + days + " giorni" : "tra " + Math.round(days / 30.4) + " mesi"; }
+    return Object.assign({}, s, {days, cls, lab});
+  });
+  const ord = r => r.days === null ? 1e6 : r.days;
+  rows.sort((a, b) => ord(a) - ord(b));
+  const tr = r => `<tr data-area="${esc(r.area)}"><td style="white-space:nowrap">${esc(r.quando)}</td><td><b>${esc(r.titolo)}</b><br><span style="color:var(--muted)">${esc(r.dettaglio)}</span></td>
+    <td>${esc(r.area)}</td><td><span class="badge ${r.cls}">${esc(r.lab)}</span></td></tr>`;
+  const head = `<thead><tr><th>Quando</th><th>Che cosa</th><th>Area</th><th>Stato</th></tr></thead>`;
+  document.querySelectorAll("[data-scad]").forEach(el => {
+    let sel = rows;
+    if(el.dataset.scad === "top"){
+      const open = rows.filter(r => r.stato !== "fatta");
+      sel = open.filter(r => r.days !== null && r.days < 0).slice(-2).concat(open.filter(r => r.days !== null && r.days >= 0).slice(0, 4));
+    }
+    el.innerHTML = `<div class="tw"><table id="${el.dataset.scad === "all" ? "tab-scad" : ""}">${head}<tbody>${sel.map(tr).join("")}</tbody></table></div>`;
+  });
+  const nx = rows.find(r => r.days !== null && r.days >= 0 && r.stato !== "fatta"), el = document.getElementById("next-scad");
+  if(el && nx){ el.querySelector("b").textContent = nx.lab; el.querySelector("span").textContent = "prossima scadenza: " + nx.titolo;
+    el.classList.toggle("warn", nx.days <= 30); }
+}
+
+/* ---------------- map ---------------- */
+let MAP = null, PLAYER = null, TLAYER = null, PENDING = null, MODE = "localita"; const PIDX = {}, TIDX = {};
+function initMapButtons(){
+  MODE = "localita";
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+    MODE = b.dataset.mode; if(PLAYER){ PLAYER.setStyle(pstyle); drawLegend(); }
+    document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b));
+  }));
+  document.querySelectorAll("[data-zoom]").forEach(b => b.addEventListener("click", () => {
+    if(!MAP) return; const loc = b.dataset.zoom;
+    if(loc === "*"){ MAP.fitBounds(PLAYER.getBounds(), {padding:[20,20]}); return; }
+    const g = L.featureGroup(PLAYER.getLayers().filter(l => l.feature.properties.localita === loc));
+    MAP.fitBounds(g.getBounds(), {padding:[40,40], maxZoom:17});
+  }));
+}
+const pstyle = f => ({color:"#ffffff", weight:1.4, fillOpacity:.55, fillColor:(DATA.palettes[MODE][f.properties[MODE]] || "#999")});
+function drawLegend(){
+  const pal = DATA.palettes[MODE], el = document.getElementById("legend"); if(!el) return;
+  el.innerHTML = Object.keys(pal).map(k => `<div><i style="background:${pal[k]}"></i>${esc(k)}</div>`).join("") +
+    `<div><i style="background:rgba(255,59,48,.3);border:1.5px dashed #ff3b30"></i>Fabbricati</div>` +
+    (DATA.targets ? `<div><i style="background:rgba(0,229,255,.35);border:1.5px solid #00e5ff"></i>Terreni confinanti (obiettivi)</div>` : "");
+}
+function initMap(){
+  const el = document.getElementById("map"); if(!el) return;
+  const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:19, attribution:"Immagini &copy; Esri, Maxar, Earthstar Geographics"});
+  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap"});
+  const topo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:19, attribution:"&copy; Esri"});
+  MAP = L.map(el, {layers:[sat], scrollWheelZoom:false});
+  MAP.on("click", () => MAP.scrollWheelZoom.enable());
+  const overlays = {};
+  if(DATA.targets){
+    TLAYER = L.geoJSON(DATA.targets, {style:f => ({color:f.properties.escluso ? "#ff3b30" : "#00e5ff", weight:f.properties.rank <= 10 ? 2.4 : 1.1,
+        fillColor:f.properties.escluso ? "#ff3b30" : "#00e5ff", fillOpacity:f.properties.rank <= 10 ? .32 : .12}),
+      onEachFeature:(f, layer) => { const p = f.properties; TIDX[p.ref] = layer;
+        layer.bindPopup(`<b>Obiettivo n. ${p.rank} — Fg. ${esc(p.fg)} p.lla ${esc(p.particella)}</b><br><span style="color:#667068">${esc(p.localita)}</span>
+          ${p.escluso ? `<div style="color:#b0413e;font-weight:600">${esc(p.escluso)}</div>` : ""}<table>
+          <tr><td>Superficie</td><td>${nf(p.ha,2)} ha</td></tr><tr><td>Uso presunto</td><td>${esc(p.uso)}</td></tr>
+          <tr><td>Pendenza media</td><td>${nf(p.pend,1)}%</td></tr>
+          <tr><td>Confine con noi</td><td>${nf(p.confine)} m su ${nf(p.lati)} nostre particelle</td></tr>
+          <tr><td>Punteggio</td><td>${nf(p.punteggio,1)} / 100</td></tr>
+          <tr><td>VAM</td><td>€ ${nf(p.vam)}</td></tr><tr><td>Costo stimato</td><td>€ ${nf(p.costo)}</td></tr>
+          <tr><td>PAC annua stimata</td><td>€ ${nf(p.pac)} (${nf(p.rend,1)}%)</td></tr></table>`, {maxWidth:360}); }});
+    TLAYER.on("add", () => TLAYER.bringToBack());
+    overlays["Terreni confinanti (obiettivi)"] = TLAYER;
+  }
+  PLAYER = L.geoJSON(DATA.parcels, {style:pstyle, onEachFeature:(f, layer) => {
+    const p = f.properties; PIDX[p.key] = layer;
+    layer.bindPopup(`<b>${esc(p.localita)} — Fg. ${p.foglio} p.lla ${p.particella}</b>
+      <table>
+      <tr><td>Sezione</td><td>${esc(p.sezione)}</td></tr>
+      <tr><td>Superficie</td><td>${nf(p.mq)} mq (${nf(p.ha,4)} ha)</td></tr>
+      <tr><td>Coltura</td><td>${esc(p.coltura)}</td></tr>
+      ${p.qualita ? `<tr><td>Qualità catastale</td><td>${esc(p.qualita)}</td></tr>` : ""}
+      </table>`, {maxWidth:400});
+    layer.bindTooltip(String(p.particella), {permanent:true, direction:"center", className:"plabel"});
+  }}).addTo(MAP);
+  const bl = L.geoJSON(DATA.buildings, {style:{color:"#ff3b30", weight:2.2, fillColor:"#ff3b30", fillOpacity:.25, dashArray:"4 3"},
+    onEachFeature:(f, layer) => {
+      const p = f.properties;
+      layer.bindPopup(`<b>Fabbricati — ${esc(p.localita)}, Fg. ${p.foglio} p.lla ${p.particella}</b><table>` +
+        p.units.map(u => `<tr><td>${esc(u.cat)}${u.sub ? " sub " + esc(u.sub) : ""}</td><td>${esc(u.ind)}</td></tr>`).join("") +
+        `</table>`, {maxWidth:420});
+    }}).addTo(MAP);
+  overlays["Terreni"] = PLAYER; overlays["Fabbricati"] = bl;
+  L.control.layers({"Satellite":sat, "Stradale (OSM)":osm, "Topografica":topo}, overlays, {collapsed:false}).addTo(MAP);
+  L.control.scale({imperial:false}).addTo(MAP);
+  const legend = L.control({position:"bottomleft"});
+  legend.onAdd = () => { const d = L.DomUtil.create("div", "legend"); d.id = "legend"; return d; };
+  legend.addTo(MAP); drawLegend();
+  const labelZoom = () => el.classList.toggle("nolabels", MAP.getZoom() < 15);
+  MAP.on("zoomend", labelZoom);
+  MAP.fitBounds(PLAYER.getBounds(), {padding:[20,20]}); labelZoom();
+}
+function zoomParcel(key){
+  PENDING = () => { const l = PIDX[key]; if(!l) return; MAP.fitBounds(l.getBounds(), {maxZoom:18, padding:[80,80]}); l.openPopup(); };
+  go("mappa");
+}
+function zoomTarget(ref){
+  PENDING = () => { const l = TIDX[ref]; if(!l) return; if(!MAP.hasLayer(TLAYER)) TLAYER.addTo(MAP);
+    MAP.fitBounds(l.getBounds(), {maxZoom:17, padding:[120,120]}); l.openPopup(); };
+  go("mappa");
+}
+
+/* ---------------- tables ---------------- */
+function initTables(){
+  document.querySelectorAll("table.sortable").forEach(t => {
+    t.querySelectorAll("thead th").forEach((th, i) => th.addEventListener("click", () => {
+      const dir = th.dataset.dir === "1" ? -1 : 1;
+      t.querySelectorAll("thead th").forEach(x => delete x.dataset.dir); th.dataset.dir = dir;
+      const tb = t.tBodies[0], rows = [...tb.rows];
+      const val = r => { const c = r.cells[i]; const v = c.dataset.v ?? c.textContent.trim(); const n = parseFloat(v); return (c.dataset.v !== undefined && !Number.isNaN(n)) ? n : v.toLowerCase(); };
+      rows.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "it", {numeric:true})) * dir; });
+      rows.forEach(r => tb.appendChild(r));
+    }));
+  });
+  document.querySelectorAll("tr[data-key]").forEach(r => r.addEventListener("click", () => zoomParcel(r.dataset.key)));
+  document.querySelectorAll("tr[data-ref]").forEach(r => r.addEventListener("click", () => zoomTarget(r.dataset.ref)));
+  document.querySelectorAll("select[data-filter]").forEach(sel => sel.addEventListener("change", () => {
+    const t = document.getElementById(sel.dataset.filter), col = sel.dataset.attr; if(!t) return;
+    let ha = 0, val = 0, n = 0;
+    [...t.tBodies[0].rows].forEach(r => { const show = !sel.value || r.dataset[col] === sel.value || r.classList.contains("grp"); r.classList.toggle("hidden", !show);
+      if(show){ n++; ha += parseFloat(r.dataset.ha || 0); val += parseFloat(r.dataset.val || 0); } });
+    const f = document.getElementById(sel.dataset.filter + "-tot");
+    if(f) f.textContent = `${n} particelle — ${nf(ha,4)} ha — VAM 2024 € ${nf(val)}`;
+  }));
+}
+
+/* ---------------- encrypted documents ---------------- */
+function initDocs(){
+  document.querySelectorAll("button[data-doc]").forEach(b => b.addEventListener("click", async () => {
+    const d = DATA.docs.find(x => x.id === b.dataset.doc); const old = b.textContent;
+    b.disabled = true; b.textContent = "Decifratura…";
+    try{
+      const r = await fetch("d/" + d.id + ".bin?v=" + CFG.v); if(!r.ok) throw new Error();
+      saveBlob(new Blob([await decrypt(await rawKey(d.k), await r.arrayBuffer())], {type:d.mime}), d.name);
+    }catch(e){ alert("Download non riuscito. Riprovare."); }
+    b.disabled = false; b.textContent = old;
+  }));
+}
+function initExports(){
+  document.querySelectorAll("button[data-dl]").forEach(b => b.addEventListener("click", () => {
+    const f = DATA.files[b.dataset.dl];
+    saveBlob(new Blob([b64(f.b64)], {type:f.mime}), f.name);
+  }));
+}
+</script>
+</body>
+</html>
