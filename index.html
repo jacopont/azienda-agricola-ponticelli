@@ -179,7 +179,7 @@ footer{color:var(--muted); font-size:12.5px; padding:18px 0 0; max-width:100ch}
 <script src="lib/leaflet.js"></script>
 <script>
 "use strict";
-const CFG = {salt:"hHTWZwcgBs8MZy9OWynqiA==", iter:600000, v:"20261128153219", t:["301gKhyIU+w/uKvVjZ8GMRrHRA7aK5OuDr+xWe2z"], f:["a.enc","b.enc"]};
+const CFG = {salt:"4oFuJ7Mr9jG5GOiVpiEj2Q==", iter:600000, v:"20261128160845", t:["IOacqHPd5BHY3LA/+nv++j4wXjCm0srA1ZL7S2I9"], f:["a.enc","b.enc"]};
 let DATA = null, MAIN = null;
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -348,7 +348,7 @@ function initMap(){
   const el = document.getElementById("map"); if(!el) return;
   const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     {maxZoom:19, attribution:"Immagini &copy; Esri, Maxar, Earthstar Geographics"});
-  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap"});
+  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap", referrerPolicy:"origin"});  // OSM blocks tiles requested without a Referer
   const topo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
     {maxZoom:19, attribution:"&copy; Esri"});
   MAP = L.map(el, {layers:[sat], scrollWheelZoom:false});
