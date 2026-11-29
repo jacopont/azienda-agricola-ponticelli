@@ -180,7 +180,7 @@ footer{color:var(--muted); font-size:12.5px; padding:18px 0 0; max-width:100ch}
 <script src="lib/leaflet.js"></script>
 <script>
 "use strict";
-const CFG = {salt:"NgPiPEhEU1tTH9EpbcGaXg==", iter:600000, v:"20261129162940", t:["9mJ/OpZ2Xc/UjMapoiViJmvtVs66wFASKbgAiH7S"], f:["a.enc","b.enc"]};
+const CFG = {salt:"SexIMsSy0MLswFYhZ7AHjw==", iter:600000, v:"20261129165642", t:["3EsCSxE2rXgsNgOTSjutqxojo5lDIHBq+o/4u6e0"], f:["a.enc","b.enc"]};
 let DATA = null, MAIN = null;
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -375,9 +375,8 @@ function initMap(){
     layer.bindPopup(`<b>${esc(p.localita)} — Fg. ${p.foglio} p.lla ${p.particella}</b>
       <table>
       <tr><td>Sezione</td><td>${esc(p.sezione)}</td></tr>
-      <tr><td>Superficie</td><td>${nf(p.mq)} mq (${nf(p.ha,4)} ha)</td></tr>
-      <tr><td>Coltura</td><td>${esc(p.coltura)}</td></tr>
-      ${p.qualita ? `<tr><td>Qualità catastale</td><td>${esc(p.qualita)}</td></tr>` : ""}
+      <tr><td>Superficie</td><td>${nf(p.mq)} m² (${nf(p.ha,4)} ha)</td></tr>
+      ${p.qualita ? `<tr><td>Qualità</td><td>${esc(p.qualita)}</td></tr>` : ""}
       </table>`, {maxWidth:400});
     layer.bindTooltip(String(p.particella), {permanent:true, direction:"center", className:"plabel"});
   }}).addTo(MAP);
