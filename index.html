@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#15171a">
 <title>Area riservata</title>
 <link rel="stylesheet" href="lib/leaflet.css">
 <style>
 :root{
-  --bg:#f6f5f1; --card:#ffffff; --ink:#1f2421; --muted:#667068; --line:#dcdcd2;
-  --accent:#4f6b3a; --accent-ink:#ffffff; --soft:#eef1e8; --side:#2f3d27;
+  --bg:#f4f5f6; --card:#ffffff; --ink:#15171a; --muted:#5f6670; --line:#dcdfe3;
+  --accent:#15171a; --accent-ink:#ffffff; --link:#1f4e79; --rule:#15171a; --soft:#eceef1; --side:#15171a;
   --ok:#2e7d4f; --warn:#b7791f; --bad:#b0413e; --na:#7a7f85; --int:#6b5b95;
 }
 *{box-sizing:border-box}
 body{margin:0; background:var(--bg); color:var(--ink);
   font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
 h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif; font-weight:600; line-height:1.2; text-wrap:balance}
-a{color:var(--accent)}
+a{color:var(--link)}
 .hidden{display:none !important}
 
 /* ---------- login ---------- */
@@ -27,7 +28,7 @@ a{color:var(--accent)}
 #gate h1{font-size:22px; margin:0 0 6px}
 #gate p{margin:0 0 16px; color:var(--muted); font-size:14px}
 #gate input{width:100%; padding:10px 12px; font:inherit; border:1px solid var(--line); border-radius:6px; background:#fff}
-#gate input:focus{outline:2px solid var(--accent); outline-offset:1px}
+#gate input:focus{outline:2px solid var(--link); outline-offset:1px}
 #gate button{margin-top:12px; width:100%; padding:10px 12px; font:inherit; font-weight:600; border:0; border-radius:6px;
   background:var(--accent); color:var(--accent-ink); cursor:pointer}
 #gate button[disabled]{opacity:.6; cursor:progress}
@@ -35,21 +36,21 @@ a{color:var(--accent)}
 
 /* ---------- layout ---------- */
 #app{display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh}
-aside.side{background:var(--side); color:#e9eee3; position:sticky; top:0; height:100vh; overflow-y:auto; padding:16px 10px 24px}
-aside.side .brand{font-family:Georgia,serif; font-weight:600; font-size:17px; line-height:1.25; padding:2px 8px 4px; color:#fff}
+aside.side{background:var(--side); color:#e8eaed; position:sticky; top:0; height:100vh; overflow-y:auto; padding:16px 10px 24px}
+aside.side .brand{font-family:Georgia,serif; font-weight:600; font-size:17px; line-height:1.25; padding:2px 8px 4px; color:#ffffff}
 aside.side .role{display:inline-block; margin:2px 8px 10px; font-size:11.5px; padding:1px 8px; border-radius:10px; background:rgba(255,255,255,.16)}
-aside.side h4{font:600 11px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#aebba3; margin:16px 8px 6px}
-aside.side a{display:flex; justify-content:space-between; align-items:center; gap:6px; color:#e9eee3; text-decoration:none;
+aside.side h4{font:600 11px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#9aa1ab; margin:16px 8px 6px}
+aside.side a{display:flex; justify-content:space-between; align-items:center; gap:6px; color:#e8eaed; text-decoration:none;
   padding:6px 8px; border-radius:6px; font-size:14px}
 aside.side a:hover{background:rgba(255,255,255,.10)}
-aside.side a.on{background:#fff; color:var(--side); font-weight:600}
+aside.side a.on{background:#ffffff; color:#15171a; font-weight:600}
 aside.side a i{font-style:normal; font-size:10px; padding:0 5px; border-radius:8px; border:1px solid currentColor; opacity:.7; white-space:nowrap}
 aside.side .tools{margin:18px 8px 0; display:flex; flex-direction:column; gap:6px}
 aside.side .tools button{font:inherit; font-size:13px; padding:6px 8px; border-radius:6px; border:1px solid rgba(255,255,255,.35);
   background:transparent; color:#fff; cursor:pointer; text-align:left}
 aside.side .tools button:hover{background:rgba(255,255,255,.12)}
 aside.side .menu-btn{display:none}
-aside.side .upd{margin:14px 8px 0; font-size:11.5px; color:#aebba3}
+aside.side .upd{margin:14px 8px 0; font-size:11.5px; color:#9aa1ab}
 #preview{background:var(--int); color:#fff; padding:8px 16px; display:flex; gap:12px; align-items:center; justify-content:space-between; font-size:14px;
   position:sticky; top:0; z-index:1100}
 #preview button{font:inherit; font-size:13px; padding:4px 10px; border-radius:6px; border:1px solid #fff; background:transparent; color:#fff; cursor:pointer}
@@ -60,7 +61,7 @@ main>section>p.lead{margin:0 0 16px; color:var(--muted); max-width:92ch}
 .card>h3:first-child{margin-top:0}
 h3{font-size:18px; margin:22px 0 8px}
 h4{font-size:15.5px; margin:16px 0 6px}
-.note{background:var(--soft); border-left:3px solid var(--accent); padding:10px 14px; border-radius:0 6px 6px 0; margin:12px 0; max-width:100ch}
+.note{background:var(--soft); border-left:3px solid var(--rule); padding:10px 14px; border-radius:0 6px 6px 0; margin:12px 0; max-width:100ch}
 .note.warn{background:#fbf3e2; border-left-color:var(--warn)}
 .src{color:var(--muted); font-size:12.5px; margin-top:8px}
 .int{border:1px dashed var(--int); border-radius:10px; padding:12px 16px 14px; margin:16px 0; background:#faf9fd}
@@ -90,10 +91,10 @@ table.sortable thead th{cursor:pointer; user-select:none}
 table.sortable thead th[data-dir="1"]::after{content:" \25B2"; font-size:10px}
 table.sortable thead th[data-dir="-1"]::after{content:" \25BC"; font-size:10px}
 td.n,th.n{text-align:right; white-space:nowrap}
-tbody tr:hover{background:#fafaf5}
+tbody tr:hover{background:#f7f8f9}
 tfoot td{font-weight:600; background:var(--soft); border-bottom:0}
-tr.grp td{background:#f1f0ea; font-weight:600}
-tr.tot td{font-weight:600; background:#f7f6f0}
+tr.grp td{background:#e9ebee; font-weight:600}
+tr.tot td{font-weight:600; background:#f1f2f4}
 tr.click{cursor:pointer}
 tr.neg td.n.sig{color:var(--bad)}
 .badge{display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; color:#fff; white-space:nowrap}
@@ -101,22 +102,22 @@ tr.neg td.n.sig{color:var(--bad)}
 .b-out{background:transparent; color:var(--muted); border:1px solid var(--line)}
 .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0}
 .toolbar select,.toolbar input,.toolbar button,button.btn{font:inherit; font-size:13.5px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer}
-.toolbar button.on{background:var(--accent); color:#fff; border-color:var(--accent)}
-button.btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+.toolbar button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+button.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
 code{background:var(--soft); padding:1px 5px; border-radius:4px; font-size:.92em}
 .pw{font:600 15px/1.2 Consolas,monospace; background:var(--soft); padding:4px 8px; border-radius:6px; user-select:all}
 
 /* ---------- report pages (rendered markdown) ---------- */
 .report{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 26px; max-width:1000px}
 .report h1{font-size:26px; margin-top:0} .report h2{font-size:21px; margin-top:28px; border-top:1px solid var(--line); padding-top:18px}
-.report h3{font-size:17px} .report blockquote{margin:12px 0; padding:8px 14px; background:var(--soft); border-left:3px solid var(--accent)}
+.report h3{font-size:17px} .report blockquote{margin:12px 0; padding:8px 14px; background:var(--soft); border-left:3px solid var(--rule)}
 .report hr{border:0; border-top:1px solid var(--line); margin:22px 0}
 .report .tw{margin:12px 0} .report li{margin:3px 0}
 .md .tw{margin:10px 0} .md p{max-width:100ch}
 
 /* ---------- charts ---------- */
 svg.chart{max-width:100%; height:auto; font:12px "Segoe UI",system-ui,sans-serif}
-svg.chart .ax{stroke:var(--line)} svg.chart .zero{stroke:#8a8f86}
+svg.chart .ax{stroke:var(--line)} svg.chart .zero{stroke:#878d96}
 svg.chart text{fill:var(--ink)} svg.chart text.m{fill:var(--muted)}
 .lg{display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:4px 0}
 .lg i{display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:5px; vertical-align:-1px}
@@ -139,7 +140,7 @@ svg.chart text{fill:var(--ink)} svg.chart text.m{fill:var(--muted)}
 .doc b{overflow-wrap:anywhere}
 .doc small{color:var(--muted)}
 .doc button,.doc a.btn{align-self:flex-start; margin-top:auto}
-a.btn{display:inline-block; font-size:13.5px; padding:6px 10px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:#fff; text-decoration:none}
+a.btn{display:inline-block; font-size:13.5px; padding:6px 10px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:var(--accent-ink); text-decoration:none}
 footer{color:var(--muted); font-size:12.5px; padding:18px 0 0; max-width:100ch}
 
 @media (max-width:860px){
@@ -179,7 +180,7 @@ footer{color:var(--muted); font-size:12.5px; padding:18px 0 0; max-width:100ch}
 <script src="lib/leaflet.js"></script>
 <script>
 "use strict";
-const CFG = {salt:"AGfxsGTpUPfFzogQ8CaK/Q==", iter:600000, v:"20261129161109", t:["gk0tJdjSOBN6X3yXsF92msQVb59dNlNMhWgEcjqM"], f:["a.enc","b.enc"]};
+const CFG = {salt:"NgPiPEhEU1tTH9EpbcGaXg==", iter:600000, v:"20261129162940", t:["9mJ/OpZ2Xc/UjMapoiViJmvtVs66wFASKbgAiH7S"], f:["a.enc","b.enc"]};
 let DATA = null, MAIN = null;
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -358,7 +359,7 @@ function initMap(){
     TLAYER = L.geoJSON(DATA.targets, {style:f => ({color:f.properties.escluso ? "#ff3b30" : "#00e5ff", weight:f.properties.rank <= 10 ? 2.4 : 1.1,
         fillColor:f.properties.escluso ? "#ff3b30" : "#00e5ff", fillOpacity:f.properties.rank <= 10 ? .32 : .12}),
       onEachFeature:(f, layer) => { const p = f.properties; TIDX[p.ref] = layer;
-        layer.bindPopup(`<b>Obiettivo n. ${p.rank} — Fg. ${esc(p.fg)} p.lla ${esc(p.particella)}</b><br><span style="color:#667068">${esc(p.localita)}</span>
+        layer.bindPopup(`<b>Obiettivo n. ${p.rank} — Fg. ${esc(p.fg)} p.lla ${esc(p.particella)}</b><br><span style="color:var(--muted)">${esc(p.localita)}</span>
           ${p.escluso ? `<div style="color:#b0413e;font-weight:600">${esc(p.escluso)}</div>` : ""}<table>
           <tr><td>Superficie</td><td>${nf(p.ha,2)} ha</td></tr><tr><td>Uso presunto</td><td>${esc(p.uso)}</td></tr>
           <tr><td>Pendenza media</td><td>${nf(p.pend,1)}%</td></tr>
